@@ -5666,8 +5666,13 @@
         }
       }
 
-      function switchTab(tab) {
+      const tabHistory = ['dashboard'];
+      function switchTab(tab, opts = {}) {
         if (tab === 'settings') tab = 'search';
+        if (!opts.fromBack && tabHistory[tabHistory.length - 1] !== tab) {
+          tabHistory.push(tab);
+          if (tabHistory.length > 25) tabHistory.shift();
+        }
         ui.tab = tab;
         if (tab === 'search' || tab === 'config') ui.settingsSubTab = tab;
         const pageId = (tab === 'search' || tab === 'config') ? 'page-settings' : `page-${tab}`;
@@ -11240,6 +11245,126 @@
         requestAnimationFrame(() => moveNavIndicator(true));
         runWelcomeFlow();
       }
+
+      // ======================== ۱۲.۵. مدیریت دکمه بازگشت (موبایل و PWA) و خروج دومرحله‌ای ========================
+      (function initBackNavigation() {
+        if (!window.history || !window.history.pushState) return;
+        let lastBackExitTs = 0;
+        let allowAppExit = false;
+
+        function ensureBackGuard() {
+          try {
+            if (!history.state || history.state.medologNav !== 'guard') {
+              history.pushState({ medologNav: 'guard' }, '');
+            }
+          } catch {}
+        }
+
+        try {
+          history.replaceState({ medologNav: 'root' }, '');
+          history.pushState({ medologNav: 'guard' }, '');
+        } catch {}
+
+        // تضمین ثبت وضعیت History پس از اولین تعامل کاربر (سازگار با قوانین کروم اندروید)
+        const armOnInteraction = () => {
+          if (!allowAppExit) ensureBackGuard();
+        };
+        window.addEventListener('pointerdown', armOnInteraction, { passive: true, once: true });
+        window.addEventListener('keydown', armOnInteraction, { passive: true, once: true });
+
+        function handleStepBack() {
+          // ۱. بستن مودال عمومی
+          const modalEl = document.getElementById('modalOverlay');
+          if (modalEl && modalEl.classList.contains('open')) {
+            closeModal();
+            return true;
+          }
+          // ۲. بستن صفحه راهنما
+          const helpEl = document.getElementById('helpOverlay');
+          if (helpEl && helpEl.classList.contains('open')) {
+            closeHelpPage();
+            return true;
+          }
+          // ۳. بستن پنل کشویی جزئیات مبحث
+          const drawerEl = document.getElementById('detailDrawer');
+          if (drawerEl && drawerEl.classList.contains('open')) {
+            drawerEl.classList.remove('open');
+            return true;
+          }
+          // ۴. بستن کشوی فیلترهای پیشرفته نقشه کل دروس
+          const hmAdv = document.getElementById('hmAdvDrawer');
+          if (hmAdv && hmAdv.classList.contains('open')) {
+            hmAdv.classList.remove('open');
+            const bd = document.getElementById('hmAdvBackdrop');
+            if (bd) bd.classList.remove('open');
+            const btn = document.getElementById('hmAdvBtn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            return true;
+          }
+          // ۵. بستن منوها و پاپ‌اورهای باز (تاریخ، سلکت، مدیریت سرفصل)
+          const openMenus = document.querySelectorAll('.hm-date-popover.open, .cselect-menu.open, .curr-manage-menu.open');
+          if (openMenus.length) {
+            openMenus.forEach(m => m.classList.remove('open'));
+            return true;
+          }
+          // ۶. بازگشت از نمای جزئیات به لیست در سرفصل‌ها و آزمون‌ها (موبایل/تبلت)
+          if (ui.tab === 'curriculum') {
+            const currLayout = document.getElementById('curriculumLayout');
+            if (currLayout && currLayout.classList.contains('show-detail')) {
+              currLayout.classList.remove('show-detail');
+              return true;
+            }
+          }
+          if (ui.tab === 'exams') {
+            const examsLayout = document.getElementById('examsLayout');
+            if (examsLayout && examsLayout.classList.contains('show-detail')) {
+              examsLayout.classList.remove('show-detail');
+              return true;
+            }
+          }
+          // ۷. بازگشت از زیرگروه به درس اصلی در نمای کلی
+          if (ui.tab === 'dashboard' && ui.dashGroupId) {
+            ui.dashGroupId = null;
+            renderDashboard();
+            return true;
+          }
+          // ۸. بازگشت به تب قبلی در تاریخچه ناوبری
+          if (tabHistory.length > 1) {
+            tabHistory.pop();
+            const prevTab = tabHistory[tabHistory.length - 1] || 'dashboard';
+            switchTab(prevTab, { fromBack: true });
+            return true;
+          }
+          if (ui.tab !== 'dashboard') {
+            tabHistory.length = 0;
+            tabHistory.push('dashboard');
+            switchTab('dashboard', { fromBack: true });
+            return true;
+          }
+          return false;
+        }
+
+        window.addEventListener('popstate', () => {
+          if (allowAppExit) return;
+
+          if (handleStepBack()) {
+            lastBackExitTs = 0;
+            ensureBackGuard();
+            return;
+          }
+
+          // صفحه ریشه (نمای کلی): تایید دومرحله‌ای برای خروج از برنامه
+          const now = Date.now();
+          if (now - lastBackExitTs < 2200) {
+            allowAppExit = true;
+            try { history.back(); } catch {}
+          } else {
+            lastBackExitTs = now;
+            ensureBackGuard();
+            showToast('برای خروج دوباره دکمه بازگشت را بزنید');
+          }
+        });
+      })();
 
       init();
     })();
