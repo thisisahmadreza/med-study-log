@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medolog-v4';
+const CACHE_NAME = 'medolog-v5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,13 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) => Promise.all(
+        PRECACHE_ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'no-cache' }))
+            .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+            .catch(() => null)
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -32,34 +38,39 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations so GitHub Pages updates appear immediately when online,
-  // with full offline fallback to cached index.html
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  const isHtml = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const isManifest = url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('manifest.json');
+
+  // Network-first با no-cache برای HTML و manifest تا کش HTTP گیت‌هاب مانع دریافت نسخه جدید نشود
+  if (isHtml || isManifest) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req.url, { cache: 'no-cache' }))
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            const cacheKey = isHtml ? './index.html' : './manifest.json';
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html') || caches.match('./')))
+        .catch(() => caches.match(req).then((r) => r || (isHtml ? (caches.match('./index.html') || caches.match('./')) : caches.match('./manifest.json'))))
     );
     return;
   }
 
-  // Cache-first for static PWA assets (manifest, icons)
+  // Stale-while-revalidate برای آیکون‌ها و فایل‌های ثابت
   event.respondWith(
     caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
+      const netFetch = fetch(new Request(req.url, { cache: 'no-cache' }))
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || netFetch;
     })
   );
 });

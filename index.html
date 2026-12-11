@@ -10451,8 +10451,25 @@
           || location.hostname === 'localhost'
           || location.hostname === '127.0.0.1';
         if ('serviceWorker' in navigator && isSecureOrigin) {
+          let hadController = !!navigator.serviceWorker.controller;
+          let reloadedForUpdate = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (hadController && !reloadedForUpdate) {
+              reloadedForUpdate = true;
+              window.location.reload();
+            }
+          });
           window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+            navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+              .then((reg) => {
+                const checkUpdate = () => { try { reg.update(); } catch {} };
+                checkUpdate();
+                document.addEventListener('visibilitychange', () => {
+                  if (document.visibilityState === 'visible') checkUpdate();
+                });
+                window.addEventListener('online', checkUpdate);
+              })
+              .catch(() => {});
           });
         }
 
