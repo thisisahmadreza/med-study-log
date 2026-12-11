@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="دفترچه مطالعه" />
   <meta name="application-name" content="دفترچه مطالعه بالینی" />
-  <link id="pwaIconLink" rel="icon" type="image/svg+xml" href="" />
-  <link id="pwaAppleIcon" rel="apple-touch-icon" href="" />
-  <link id="pwaManifestLink" rel="manifest" href="" />
+  <link id="pwaIconLink" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="pwaAppleIcon" rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <title>ثبت مطالعه بالینی</title>
   <style>
     @font-face {
@@ -2582,6 +2582,120 @@
       color: #082f49;
     }
 
+    .pwa-install-banner {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 18px) scale(0.96);
+      z-index: 65;
+      width: min(440px, calc(100vw - 28px));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+    }
+    .pwa-install-banner.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    html.dark .pwa-install-banner {
+      background: rgba(24, 29, 44, 0.92);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    html.warm-paper .pwa-install-banner {
+      background: rgba(250, 246, 238, 0.94);
+    }
+    .pwa-banner-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pwa-banner-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .pwa-banner-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .pwa-banner-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .pwa-banner-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+    .pwa-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pwa-banner-btn-install {
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .pwa-banner-btn-install:hover { filter: brightness(1.06); }
+    .pwa-banner-btn-install:active { transform: scale(0.96); }
+    .pwa-banner-btn-dismiss {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .pwa-banner-btn-dismiss:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    @media (max-width: 820px) {
+      .pwa-install-banner {
+        bottom: 84px;
+      }
+    }
+    @media print {
+      .pwa-install-banner { display: none !important; }
+    }
+
     .bar-track {
       height: 12px;
       border-radius: 999px;
@@ -4419,6 +4533,19 @@
     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
     <span>توقف پیش‌نمایش</span>
   </button>
+  <div class="pwa-install-banner" id="pwaInstallBanner" role="dialog" aria-label="نصب نسخه اپلیکیشن">
+    <div class="pwa-banner-icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="pwaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><rect width="512" height="512" fill="url(#pwaG)"/><path d="M132 148c0-22 18-40 40-40h188v296H172c-22 0-40-18-40-40V148z" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round"/><path d="M132 344c0-20 16-36 36-36h192" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M188 214h38l20-38 26 72 20-34h36" fill="none" stroke="#a5f3fc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="pwa-banner-body">
+      <div class="pwa-banner-title" id="pwaBannerTitle">نصب نسخه اپلیکیشن</div>
+      <div class="pwa-banner-sub" id="pwaBannerSub">دسترسی سریع و کاملاً آفلاین روی صفحه اصلی</div>
+    </div>
+    <div class="pwa-banner-actions">
+      <button type="button" class="pwa-banner-btn-install" id="pwaBannerInstallBtn">نصب</button>
+      <button type="button" class="pwa-banner-btn-dismiss" id="pwaBannerDismissBtn">بعداً</button>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -8338,15 +8465,9 @@
         });
 
         const pwaBtn = document.getElementById('btnPwaInstall');
-        if (pwaBtn && deferredPwaPrompt) {
-          pwaBtn.style.display = '';
-          pwaBtn.addEventListener('click', async () => {
-            if (!deferredPwaPrompt) return;
-            deferredPwaPrompt.prompt();
-            await deferredPwaPrompt.userChoice;
-            deferredPwaPrompt = null;
-            pwaBtn.style.display = 'none';
-          });
+        if (pwaBtn) {
+          if (deferredPwaPrompt) pwaBtn.style.display = '';
+          pwaBtn.addEventListener('click', () => triggerPwaInstall());
         }
         document.getElementById('btnResetAll').addEventListener('click', () => confirmAction('همه داده‌ها پاک شوند؟', () => {
           state = createDefaultState();
@@ -10141,44 +10262,114 @@
         });
       }
 
-      // ======================== ۱۰.۸. راه‌اندازی PWA (آیکون، مانیفست و نصب تمام‌صفحه) ========================
+      // ======================== ۱۰.۸. راه‌اندازی PWA (آیکون، مانیفست، سرویس‌ورکر و پاپ‌آپ نصب) ========================
       let deferredPwaPrompt = null;
-      (function initPwaSupport() {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><path d="M132 148c0-22 18-40 40-40h188v296H172c-22 0-40-18-40-40V148z" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round"/><path d="M132 344c0-20 16-36 36-36h192" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M188 214h38l20-38 26 72 20-34h36" fill="none" stroke="#a5f3fc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-        const iconLink = document.getElementById('pwaIconLink');
-        const appleLink = document.getElementById('pwaAppleIcon');
-        if (iconLink) iconLink.href = iconDataUrl;
-        if (appleLink) appleLink.href = iconDataUrl;
+      const PWA_DISMISS_KEY = 'med_pwa_dismissed_at';
+      const PWA_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-        const manifest = {
-          name: 'دفترچه مطالعه بالینی',
-          short_name: 'دفترچه مطالعه',
-          description: 'ثبت آفلاین مطالعه دروس پزشکی، کارنامه، آزمون‌ها و مرور بالینی',
-          lang: 'fa',
-          dir: 'rtl',
-          display: 'standalone',
-          orientation: 'any',
-          background_color: '#f5f5f7',
-          theme_color: '#6366f1',
-          start_url: '.',
-          icons: [
-            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
+      function isPwaStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true;
+      }
+      function isPwaDismissedRecently() {
         try {
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const manifestLink = document.getElementById('pwaManifestLink');
-          if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+          const ts = Number(localStorage.getItem(PWA_DISMISS_KEY) || 0);
+          return ts > 0 && (Date.now() - ts) < PWA_DISMISS_TTL_MS;
+        } catch {
+          return false;
+        }
+      }
+      function hidePwaBanner(rememberDismiss = false) {
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.remove('open');
+        if (rememberDismiss) {
+          try { localStorage.setItem(PWA_DISMISS_KEY, String(Date.now())); } catch {}
+        }
+      }
+      function showPwaBanner(mode = 'prompt') {
+        if (isPwaStandalone() || isPwaDismissedRecently()) return;
+        const banner = document.getElementById('pwaInstallBanner');
+        const subEl = document.getElementById('pwaBannerSub');
+        const installBtn = document.getElementById('pwaBannerInstallBtn');
+        const dismissBtn = document.getElementById('pwaBannerDismissBtn');
+        if (!banner) return;
+        if (mode === 'ios') {
+          if (subEl) subEl.textContent = 'روی دکمه اشتراک‌گذاری (Share) بزنید و «Add to Home Screen» را انتخاب کنید';
+          if (installBtn) installBtn.style.display = 'none';
+          if (dismissBtn) dismissBtn.textContent = 'متوجه شدم';
+        } else {
+          if (subEl) subEl.textContent = 'دسترسی سریع و کاملاً آفلاین روی صفحه اصلی';
+          if (installBtn) installBtn.style.display = '';
+          if (dismissBtn) dismissBtn.textContent = 'بعداً';
+        }
+        banner.classList.add('open');
+      }
+      async function triggerPwaInstall() {
+        if (!deferredPwaPrompt) return;
+        const promptEvent = deferredPwaPrompt;
+        deferredPwaPrompt = null;
+        hidePwaBanner(false);
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            const btn = document.getElementById('btnPwaInstall');
+            if (btn) btn.style.display = 'none';
+          }
         } catch {}
+      }
+
+      (function initPwaSupport() {
+        // حالت باز کردن فایل محلی (file://): حفظ آیکون SVG بدون نیاز به فایل جانبی
+        if (location.protocol === 'file:') {
+          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><path d="M132 148c0-22 18-40 40-40h188v296H172c-22 0-40-18-40-40V148z" fill="none" stroke="#fff" stroke-width="26" stroke-linejoin="round"/><path d="M132 344c0-20 16-36 36-36h192" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="M188 214h38l20-38 26 72 20-34h36" fill="none" stroke="#a5f3fc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+          const iconLink = document.getElementById('pwaIconLink');
+          const appleLink = document.getElementById('pwaAppleIcon');
+          if (iconLink) { iconLink.type = 'image/svg+xml'; iconLink.href = iconDataUrl; }
+          if (appleLink) appleLink.href = iconDataUrl;
+        }
+
+        // ثبت Service Worker روی HTTPS یا localhost
+        const isSecureOrigin = location.protocol === 'https:'
+          || location.hostname === 'localhost'
+          || location.hostname === '127.0.0.1';
+        if ('serviceWorker' in navigator && isSecureOrigin) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+          });
+        }
+
+        const bannerInstallBtn = document.getElementById('pwaBannerInstallBtn');
+        const bannerDismissBtn = document.getElementById('pwaBannerDismissBtn');
+        if (bannerInstallBtn) bannerInstallBtn.addEventListener('click', () => triggerPwaInstall());
+        if (bannerDismissBtn) bannerDismissBtn.addEventListener('click', () => hidePwaBanner(true));
 
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredPwaPrompt = e;
           const btn = document.getElementById('btnPwaInstall');
           if (btn) btn.style.display = '';
+          setTimeout(() => {
+            if (deferredPwaPrompt) showPwaBanner('prompt');
+          }, 1200);
         });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPwaPrompt = null;
+          hidePwaBanner(false);
+          const btn = document.getElementById('btnPwaInstall');
+          if (btn) btn.style.display = 'none';
+          showToast('برنامه با موفقیت نصب شد');
+        });
+
+        // راهنمای نصب اختصاصی برای سافاری iOS
+        const ua = navigator.userAgent || '';
+        const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+        const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+        if (isIos && isSafari && isSecureOrigin && !isPwaStandalone()) {
+          setTimeout(() => showPwaBanner('ios'), 1800);
+        }
       })();
 
       // ======================== ۱۰.۹. صفحه راهنمای جامع برنامه ========================
