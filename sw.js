@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medolog-v2';
+const CACHE_NAME = 'medolog-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

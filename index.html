@@ -2615,7 +2615,7 @@
       border-color: rgba(255, 255, 255, 0.12);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
-    html.warm-paper .pwa-install-banner {
+    html.paper .pwa-install-banner {
       background: rgba(250, 246, 238, 0.94);
     }
     .pwa-banner-icon {
@@ -4020,6 +4020,116 @@
     .welcome-overlay.leaving .welcome-card {
       transform: translateY(-12px) scale(0.97);
       opacity: 0;
+    }
+    .welcome-theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      width: 100%;
+    }
+    .welcome-theme-opt {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 8px 11px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .welcome-theme-opt:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+    .welcome-theme-opt:active {
+      transform: scale(0.97);
+    }
+    .welcome-theme-opt.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .welcome-theme-swatch {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(128, 128, 128, 0.2);
+      overflow: hidden;
+    }
+    .welcome-theme-swatch .sw-bar {
+      height: 6px;
+      width: 58%;
+      border-radius: 999px;
+      opacity: 0.9;
+    }
+    .welcome-theme-swatch .sw-row {
+      display: flex;
+      gap: 4px;
+    }
+    .welcome-theme-swatch .sw-pill {
+      height: 12px;
+      flex: 1;
+      border-radius: 5px;
+    }
+    .welcome-theme-swatch.sw-light { background: #f5f5f7; }
+    .welcome-theme-swatch.sw-light .sw-bar { background: #4f46e5; }
+    .welcome-theme-swatch.sw-light .sw-pill { background: #ffffff; box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+    .welcome-theme-swatch.sw-dark { background: #111113; }
+    .welcome-theme-swatch.sw-dark .sw-bar { background: #818cf8; }
+    .welcome-theme-swatch.sw-dark .sw-pill { background: #23242b; }
+    .welcome-theme-swatch.sw-paper { background: #f5efe6; }
+    .welcome-theme-swatch.sw-paper .sw-bar { background: #b45309; }
+    .welcome-theme-swatch.sw-paper .sw-pill { background: #fbf8f1; box-shadow: 0 1px 2px rgba(92,64,28,0.08); }
+    .welcome-theme-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .welcome-theme-note {
+      margin-top: 12px;
+      font-size: 11.8px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+    .help-backup-card {
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--amber) 9%, var(--surface)) 0%, var(--surface) 100%);
+      border: 1px solid color-mix(in srgb, var(--amber) 28%, var(--border));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .help-backup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .help-backup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: color-mix(in srgb, var(--amber) 16%, transparent);
+      color: color-mix(in srgb, var(--amber) 88%, var(--text));
     }
     .welcome-emblem {
       position: relative;
@@ -10732,6 +10842,31 @@
                 </div>
               </div>
 
+              <!-- بخش ۴.۵: پشتیبان‌گیری (بکاپ) و انتقال داده‌ها -->
+              <div class="help-section">
+                <div class="help-backup-card">
+                  <div class="help-backup-head">
+                    <div class="flex-row" style="gap:10px">
+                      <span class="help-sec-icon" style="background:color-mix(in srgb, var(--amber) 14%, transparent);color:var(--amber)">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      </span>
+                      <div>
+                        <div style="font-size:15px;font-weight:900">پشتیبان‌گیری (بکاپ) و انتقال بین دستگاه‌ها</div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">ذخیره و بازیابی کل سابقه مطالعه، آزمون‌ها و یادداشت‌ها با یک فایل JSON</div>
+                      </div>
+                    </div>
+                    <span class="help-backup-badge">توصیه مهم</span>
+                  </div>
+                  <p style="margin:0;font-size:12.8px;line-height:1.85;color:var(--text)">
+                    چون اطلاعات <strong>Medolog</strong> فقط روی حافظه مرورگر خود دستگاه ذخیره می‌شود، در صورت پاک کردن کش مرورگر، حذف برنامه یا تعویض گوشی و تبلت ممکن است داده‌ها پاک شوند. از بخش <strong>«تنظیمات ← خروجی JSON کامل»</strong> می‌توانید در یک ثانیه از کل اطلاعاتتان بکاپ بگیرید و هر زمان روی همین دستگاه یا دستگاه جدید با گزینه <strong>«بازیابی از فایل JSON»</strong> برگردانید.
+                  </p>
+                  <div class="flex-between" style="flex-wrap:wrap;gap:10px;padding-top:4px">
+                    <span style="font-size:12px;color:var(--text-muted)">پیشنهاد می‌شود هفته‌ای یک‌بار فایل بکاپ را در تلگرام (Saved Messages) یا گوگل‌درایو ذخیره کنید.</span>
+                    <button type="button" class="btn btn-secondary" id="btnHelpGoBackup" style="min-height:36px;padding:0 14px;font-size:12.5px;border-radius:12px">رفتن به بخش بکاپ</button>
+                  </div>
+                </div>
+              </div>
+
               <!-- بخش ۵: مجوز آزاد و متن‌باز (MIT License) -->
               <div class="help-section">
                 <div class="help-license-card">
@@ -10764,6 +10899,11 @@
         if (btnPrev) btnPrev.addEventListener('click', () => {
           if (isPreviewMode) { closeHelpPage(); exitPreviewMode(); }
           else enterPreviewMode();
+        });
+        const btnGoBackup = document.getElementById('btnHelpGoBackup');
+        if (btnGoBackup) btnGoBackup.addEventListener('click', () => {
+          closeHelpPage();
+          switchTab('config');
         });
       }
       document.addEventListener('keydown', (e) => {
@@ -10948,7 +11088,7 @@
           state.settings.userName = name;
           state.settings.onboardingSkipped = false;
           persistState();
-          showWelcomeSplash(name);
+          showThemeOnboarding(name);
         };
 
         const btnSub = document.getElementById('onboardSubmitBtn');
@@ -10959,8 +11099,102 @@
         if (btnSkip) btnSkip.addEventListener('click', () => {
           state.settings.onboardingSkipped = true;
           persistState();
-          closeWelcomeOverlay();
+          showThemeOnboarding('');
         });
+      }
+
+      function showThemeOnboarding(name) {
+        const el = document.getElementById('welcomeOverlay');
+        if (!el) return;
+        const tod = getTimeOfDayGreeting();
+        let selectedTheme = state.settings.theme;
+        if (!['light', 'dark', 'paper'].includes(selectedTheme)) {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          selectedTheme = prefersDark ? 'dark' : 'light';
+        }
+        state.settings.theme = selectedTheme;
+        applyTheme();
+
+        el.style.setProperty('--welcome-tint', tod.tint);
+        el.innerHTML = `
+          <div class="welcome-aurora" aria-hidden="true">
+            <div class="welcome-orb orb-1"></div>
+            <div class="welcome-orb orb-2"></div>
+          </div>
+          <div class="welcome-card" style="max-width:460px">
+            <div class="welcome-emblem welcome-stagger" style="--d:0.04s">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            </div>
+            <h2 class="welcome-title welcome-stagger" style="--d:0.1s">حالت نمایش دلخواهتان را انتخاب کنید</h2>
+            <div class="welcome-theme-grid welcome-stagger" style="--d:0.16s" role="radiogroup" aria-label="انتخاب تم برنامه">
+              <button type="button" class="welcome-theme-opt ${selectedTheme === 'light' ? 'active' : ''}" data-onboard-theme="light" aria-pressed="${selectedTheme === 'light'}">
+                <span class="welcome-theme-swatch sw-light" aria-hidden="true">
+                  <span class="sw-bar"></span>
+                  <span class="sw-row"><span class="sw-pill"></span><span class="sw-pill"></span></span>
+                </span>
+                <span class="welcome-theme-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+                  روز
+                </span>
+              </button>
+              <button type="button" class="welcome-theme-opt ${selectedTheme === 'dark' ? 'active' : ''}" data-onboard-theme="dark" aria-pressed="${selectedTheme === 'dark'}">
+                <span class="welcome-theme-swatch sw-dark" aria-hidden="true">
+                  <span class="sw-bar"></span>
+                  <span class="sw-row"><span class="sw-pill"></span><span class="sw-pill"></span></span>
+                </span>
+                <span class="welcome-theme-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  شب
+                </span>
+              </button>
+              <button type="button" class="welcome-theme-opt ${selectedTheme === 'paper' ? 'active' : ''}" data-onboard-theme="paper" aria-pressed="${selectedTheme === 'paper'}">
+                <span class="welcome-theme-swatch sw-paper" aria-hidden="true">
+                  <span class="sw-bar"></span>
+                  <span class="sw-row"><span class="sw-pill"></span><span class="sw-pill"></span></span>
+                </span>
+                <span class="welcome-theme-label">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  کاغذ
+                </span>
+              </button>
+            </div>
+            <p class="welcome-theme-note welcome-stagger" style="--d:0.22s">هر گزینه را بزنید تا همان لحظه تغییر رنگ صفحه را ببینید. بعداً هر زمان خواستید می‌توانید این حالت را از بخش <strong>تنظیمات</strong> تغییر دهید.</p>
+            <div class="welcome-input-wrap welcome-stagger" style="--d:0.26s;margin-top:14px">
+              <button type="button" id="onboardThemeConfirmBtn" class="welcome-submit-btn">تایید و ادامه</button>
+            </div>
+          </div>
+        `;
+        el.classList.remove('leaving');
+        requestAnimationFrame(() => el.classList.add('open'));
+
+        el.querySelectorAll('[data-onboard-theme]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedTheme = btn.dataset.onboardTheme;
+            state.settings.theme = selectedTheme;
+            applyTheme();
+            el.querySelectorAll('[data-onboard-theme]').forEach(b => {
+              const isAct = b.dataset.onboardTheme === selectedTheme;
+              b.classList.toggle('active', isAct);
+              b.setAttribute('aria-pressed', String(isAct));
+            });
+          });
+        });
+
+        const confirmBtn = document.getElementById('onboardThemeConfirmBtn');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', () => {
+            state.settings.theme = selectedTheme;
+            state.settings.themeOnboardingDone = true;
+            applyTheme();
+            persistState();
+            if (ui.tab === 'config') renderSettingsPage();
+            if (name) showWelcomeSplash(name);
+            else closeWelcomeOverlay();
+          });
+        }
       }
 
       function runWelcomeFlow() {
