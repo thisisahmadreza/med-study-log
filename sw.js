@@ -1,76 +1,44 @@
-const CACHE_NAME = 'medolog-v5';
-const PRECACHE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        PRECACHE_ASSETS.map((asset) =>
-          fetch(new Request(asset, { cache: 'no-cache' }))
-            .then((res) => (res && res.ok ? cache.put(asset, res) : null))
-            .catch(() => null)
-        )
-      ))
-      .then(() => self.skipWaiting())
-  );
+const BASE=new URL('./',self.location.href);
+const APP=new URL('index.html',BASE).href;
+const prefix='medolog-'+encodeURIComponent(BASE.pathname)+'-';
+const CACHE=prefix+'3684f9539e003d';
+const assets=['manifest.json','icon-192.png','icon-512.png'].map(x=>new URL(x,BASE).href);
+async function fresh(url) {
+  const res=await fetch(url,{cache:'no-cache'});
+  if(!res.ok || res.redirected) throw Error('Unavailable');
+  if(url===APP && !(await res.clone().text()).includes('<!--medolog-end-->')) throw Error('Incomplete HTML');
+  return res;
+}
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await Promise.all([APP,...assets].map(async url=>cache.put(url,await fresh(url))));
+  await self.skipWaiting();
+})()));
+self.addEventListener('message',e=>{
+  if(e.data==='activate')e.waitUntil(self.skipWaiting());
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  const isHtml = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  const isManifest = url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('manifest.json');
-
-  // Network-first با no-cache برای HTML و manifest تا کش HTTP گیت‌هاب مانع دریافت نسخه جدید نشود
-  if (isHtml || isManifest) {
-    event.respondWith(
-      fetch(new Request(req.url, { cache: 'no-cache' }))
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            const cacheKey = isHtml ? './index.html' : './manifest.json';
-            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || (isHtml ? (caches.match('./index.html') || caches.match('./')) : caches.match('./manifest.json'))))
-    );
-    return;
-  }
-
-  // Stale-while-revalidate برای آیکون‌ها و فایل‌های ثابت
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const netFetch = fetch(new Request(req.url, { cache: 'no-cache' }))
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || netFetch;
-    })
-  );
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  if(!await cache.match(APP))throw Error('Missing app');
+  await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+  const req=e.request, url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==BASE.origin)return;
+  url.search='';url.hash='';
+  const key=[BASE.href,APP].includes(url.href)?APP:url.href;
+  if(key!==APP&&!assets.includes(key))return;
+  const pool=caches.open(CACHE);
+  const refresh=(async()=>{
+    const res=await fresh(key);
+    const copy=res.clone();
+    try{await (await pool).put(key,copy)}catch{}
+    return res;
+  })();
+  e.waitUntil(refresh.then(()=>{},()=>{}));
+  e.respondWith((async()=>{
+    const cached=await (await pool).match(key);
+    return cached||await refresh.catch(()=>new Response('اتصال برقرار نیست',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}}));
+  })());
 });
