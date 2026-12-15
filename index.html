@@ -5434,18 +5434,75 @@ html.dark #filterTokens [data-filter=status]{color:#65e4bd}
       font-weight: 700;
       color: var(--text);
     }
+    .wn-shell {
+      display: flex;
+      flex-direction: column;
+      max-height: 84vh;
+      overflow: hidden;
+    }
+    .wn-hero {
+      position: relative;
+      padding: 20px 22px 16px;
+      background:
+        radial-gradient(circle at 14% 20%, rgba(14, 165, 233, 0.22), transparent 52%),
+        radial-gradient(circle at 86% 10%, rgba(99, 102, 241, 0.24), transparent 55%),
+        var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    html.dark .wn-hero {
+      background:
+        radial-gradient(circle at 14% 20%, rgba(14, 165, 233, 0.2), transparent 52%),
+        radial-gradient(circle at 86% 10%, rgba(99, 102, 241, 0.28), transparent 55%),
+        rgba(255, 255, 255, 0.03);
+    }
+    .wn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+    html.dark .wn-badge {
+      background: rgba(129, 140, 248, 0.22);
+      color: #c7d2fe;
+    }
+    .wn-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .wn-sub {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .wn-body {
+      padding: 14px 20px 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .wn-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin: 4px 0 18px;
+      gap: 9px;
     }
     .wn-item {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 13px;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 15px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       font-size: 13px;
@@ -5453,14 +5510,21 @@ html.dark #filterTokens [data-filter=status]{color:#65e4bd}
       color: var(--text);
       font-weight: 600;
     }
-    .wn-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-top: 7px;
+    .wn-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+      background: var(--wn-bg, rgba(99, 102, 241, 0.14));
+      color: var(--wn-fg, var(--accent));
+    }
+    .wn-foot {
+      padding: 12px 20px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
     }
 
   </style>
@@ -14627,7 +14691,7 @@ function paintFilters(base,f,specs,groups,sources){
         maybeShowWhatsNew(Boolean(saved && Array.isArray(saved.specialties)));
       }
 
-      const WHATS_NEW_KEY = 'medolog_whats_new_2026_fc_v1';
+      const WHATS_NEW_KEY = 'medolog_whats_new_2026_fc_v2';
       function maybeShowWhatsNew(isExistingUser) {
         try {
           if (!isExistingUser) {
@@ -14644,27 +14708,67 @@ function paintFilters(base,f,specs,groups,sources){
         const showNow = () => {
           if (document.querySelector('#modalOverlay.open')) return;
           const items = [
-            'منحنی فراموشی هوشمند براساس اهمیت و آخرین مطالعه',
-            'تاریخ پیشنهادی مرور برای هر مبحث و اولویت‌بندی مرور',
-            'هشتگ! با افزودن هشتگ در یادداشت‌ها میتونین مباحث رو بهم لینک کنین. مثلا برای یه امتحان خاص',
-            'کادرهای جستجو الان هشتگ‌ها و حتی وضعیت دروس رو جستجو میکنن',
-            'تم‌های رنگی جدید و امکان تعیین رنگ‌بندی اپ!',
-            'اضافه شدن مباحث جراحی'
+            {
+              bg: 'rgba(99, 102, 241, 0.15)', fg: '#6366f1',
+              svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c5 0 6 11 18 13"/><circle cx="11" cy="12" r="2.2" fill="currentColor" stroke="none"/><line x1="3" y1="19" x2="21" y2="19"/></svg>',
+              text: 'منحنی فراموشی هوشمند براساس اهمیت و آخرین مطالعه'
+            },
+            {
+              bg: 'rgba(16, 185, 129, 0.15)', fg: '#10b981',
+              svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 15 2 2 4-4"/></svg>',
+              text: 'تاریخ پیشنهادی مرور برای هر مبحث و اولویت‌بندی مرور'
+            },
+            {
+              bg: 'rgba(168, 85, 247, 0.15)', fg: '#a855f7',
+              svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+              text: 'هشتگ! با افزودن هشتگ در یادداشت‌ها میتونین مباحث رو بهم لینک کنین. مثلا برای یه امتحان خاص'
+            },
+            {
+              bg: 'rgba(14, 165, 233, 0.15)', fg: '#0ea5e9',
+              svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+              text: 'کادرهای جستجو الان هشتگ‌ها و حتی وضعیت دروس رو جستجو میکنن'
+            },
+            {
+              bg: 'rgba(245, 158, 11, 0.15)', fg: '#f59e0b',
+              svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20 1.5 1.5 0 0 0 1.5-1.5c0-.4-.15-.76-.4-1.03a1.5 1.5 0 0 1 1.1-2.47H16a6 6 0 0 0 6-6c0-4.97-4.48-9-10-9Z"/></svg>',
+              text: 'تم‌های رنگی جدید و امکان تعیین رنگ‌بندی اپ!'
+            },
+            {
+              bg: 'rgba(244, 63, 94, 0.15)', fg: '#f43f5e',
+              svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/></svg>',
+              text: 'اضافه شدن مباحث جراحی'
+            }
           ];
           markSeen();
-          openModal(
-            'تازه‌های مدولوگ ✨',
-            `
-              <div class="wn-list">
-                ${items.map(t => `<div class="wn-item"><span class="wn-dot" aria-hidden="true"></span><span>${esc(t)}</span></div>`).join('')}
+          openModal(`
+            <div class="wn-shell">
+              <div class="wn-hero">
+                <div>
+                  <span class="wn-badge">به‌روزرسانی جدید</span>
+                  <h2 class="wn-title">تازه‌های مدولوگ ✨</h2>
+                  <div class="wn-sub">امکانات جدید با موفقیت روی دستگاه شما فعال شد</div>
+                </div>
+                <button type="button" class="btn-icon" id="wnCloseTop" aria-label="بستن" style="flex-shrink:0">✕</button>
               </div>
-              <button type="button" class="btn btn-primary" id="btnCloseWhatsNew" style="width:100%;min-height:44px;border-radius:13px;font-size:14px">بزن بریم</button>
-            `
-          );
+              <div class="wn-body">
+                <div class="wn-list">
+                  ${items.map(it => `
+                    <div class="wn-item">
+                      <span class="wn-ico" style="--wn-bg:${it.bg};--wn-fg:${it.fg}" aria-hidden="true">${it.svg}</span>
+                      <span>${esc(it.text)}</span>
+                    </div>`).join('')}
+                </div>
+              </div>
+              <div class="wn-foot">
+                <button type="button" class="btn btn-primary" id="btnCloseWhatsNew" style="width:100%;min-height:46px;border-radius:14px;font-size:14.5px;font-weight:800">بزن بریم</button>
+              </div>
+            </div>
+          `);
+          const btnTop = document.getElementById('wnCloseTop');
           const btn = document.getElementById('btnCloseWhatsNew');
+          if (btnTop) btnTop.addEventListener('click', () => closeModal());
           if (btn) btn.addEventListener('click', () => closeModal());
         };
-        // Wait briefly so welcome splash (if shown) finishes smoothly first
         setTimeout(() => {
           const splash = document.getElementById('welcomeSplash');
           if (splash && splash.classList.contains('show')) {

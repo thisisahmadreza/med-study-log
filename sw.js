@@ -1,7 +1,7 @@
 const BASE=new URL('./',self.location.href);
 const APP=new URL('index.html',BASE).href;
 const prefix='medolog-'+encodeURIComponent(BASE.pathname)+'-';
-const CACHE=prefix+'3684f9539e003d';
+const CACHE=prefix+'207d8826831f3e';
 const assets=['manifest.json','icon-192.png','icon-512.png'].map(x=>new URL(x,BASE).href);
 async function fresh(url) {
   const res=await fetch(url,{cache:'no-cache'});
